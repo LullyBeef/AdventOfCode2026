@@ -1,0 +1,79 @@
+10 RUN AT 3: REM 28MHz
+20 DIM a(1000)
+30 PROC readData("input.txt")
+40 PROC puzzle1()
+50 PROC puzzle2()
+60 PRINT "Done"
+70 PAUSE 0
+80 STOP
+6000 DEFPROC puzzle1()
+6010   LOCAL v1,v2,v3,i1,i2,i3,i,total
+6020   LET v1,v2,v3=0
+6030   LET i1,i2,i3=0
+6040   FOR i=1 TO 1000
+6050     IF a(i) > v1
+6060       LET v3=v2: LET v2=v1: LET v1=a(i)
+6070       LET i3=i2: LET i2=i1: LET i1=i
+6080     ELSE IF a(i) > v2
+6090       LET v3=v2: LET v2=a(i)
+6100       LET i3=i2: LET i2=i
+6110     ELSE IF a(i) > v3
+6120       LET v3=a(i)
+6130       LET i3=i
+6140     ENDIF
+6150   NEXT i
+6160   LET total=i1*i2*i3
+6170   PRINT "Puzzle 1: ";
+6180   PROC printInteger(total)
+6190 ENDPROC
+7000 DEFPROC puzzle2()
+7010   LOCAL v1,v2,v3,i1,i2,i3,i,total
+7020   LET v1,v2,v3=999
+7030   LET i1,i2,i3=0
+7040   FOR i=1 TO 1000
+7041     IF a(i)<>0
+7050       IF a(i) < v1
+7060         LET v3=v2: LET v2=v1: LET v1=a(i)
+7070         LET i3=i2: LET i2=i1: LET i1=i
+7080       ELSE IF a(i) < v2
+7090         LET v3=v2: LET v2=a(i)
+7100         LET i3=i2: LET i2=i
+7110       ELSE IF a(i) < v3
+7120         LET v3=a(i)
+7130         LET i3=i
+7140       ENDIF
+7141     ENDIF
+7150   NEXT i
+7160   LET total=i1*i2*i3
+7170   PRINT "Puzzle 2: ";
+7180   PROC printInteger(total)
+7190 ENDPROC
+8000 DEFPROC readData(f$)
+8010   LOCAL b,l$,i,n,c
+8020   BANK NEW b
+8030   BANK b ERASE
+8040   LOAD f$ BANK b
+8050   LET l$=""
+8060   FOR i=0 TO 16383: REM max bank size
+8070     LET c= BANK b PEEK i
+8080     IF c=0 THEN EXIT
+8090     IF c=10
+8100       LET n= VAL l$
+8110       LET a(n)=a(n)+1
+8120       LET l$=""
+8130     ELSE
+8140       LET l$=l$+ CHR$ c
+8150     ENDIF
+8160   NEXT i
+8170   BANK b CLEAR
+8180 ENDPROC
+9000 DEFPROC printInteger(v)
+9010   LOCAL h,l
+9020   IF v < 100000
+9030     PRINT v
+9040   ELSE
+9050     LET h= INT (v/100000)
+9060     LET l=v-h*100000
+9070     PRINT h;("00000"+ STR$ l)(LEN STR$ l+1 TO)
+9080   ENDIF
+9090 ENDPROC
