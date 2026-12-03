@@ -1,0 +1,54 @@
+10 RUN AT 3: REM 28MHz
+20 REM Repeated sequence of letters is "roygbv".
+30 REM Letter to index conversion
+40 LET c$="roygbv"
+50 DIM x(26)
+60 FOR i=1 TO 6: LET x( CODE c$(i)-96)=i-1: NEXT i
+70 PROC readData("input.txt") TO d$
+80 PROC puzzle1()
+90 PROC puzzle2()
+100 PRINT "Done"
+110 PAUSE 0
+120 STOP
+200 DEFPROC puzzle1()
+210 PROC runList(d$) TO total
+220 PRINT "Puzzle 1: ";total
+230 ENDPROC
+300 DEFPROC puzzle2()
+310   LOCAL c,s$,i,j,f,total
+320   REM Array containing number of each letter by index
+330   DIM n(6)
+340   FOR i=1 TO LEN d$: LET c=x( CODE (d$(i))-96): LET n(c+1)+=1: NEXT i
+350   LET c=0: LET s$=""
+360   REPEAT
+370     LET f=-1
+380     FOR i=0 TO 5
+390       LET j=(c-i+6) MOD 6
+400       IF n(j+1) > 0 THEN LET f=j: EXIT
+410     NEXT i
+420     IF f >= 0 THEN LET s$+=c$(f+1)*n(f+1): LET n(f+1)=0: LET c=f
+430   REPEAT UNTIL f < 0
+440   PROC runList(s$) TO total
+450   PRINT "Puzzle 2: ";total
+460 ENDPROC
+1000 DEFPROC runList(l$)
+1001   LOCAL total,last,c,i,total
+1002   LET total,last=0
+1003   FOR i=1 TO LEN l$
+1004     LET c=x( CODE (l$(i))-96)
+1005     LET total+=((c-last+5) MOD 6)+1
+1006     LET last=c
+1007   NEXT i
+1900 ENDPROC =total
+9000 DEFPROC readData(f$)
+9010   LOCAL b,i,s$,c
+9020   BANK NEW b
+9030   BANK b ERASE
+9040   LOAD f$ BANK b
+9050   FOR i=0 TO 16383: REM max bank size
+9055     LET c= BANK b PEEK i
+9060     IF c=0 OR c=10 THEN EXIT
+9070   NEXT i
+9080   LET s$= BANK b PEEK$ (0,i)
+9090   BANK b CLEAR
+9100 ENDPROC =s$
