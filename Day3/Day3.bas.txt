@@ -1,0 +1,73 @@
+10 RUN AT 3: REM 28MHz
+20 PROC readData("input.txt") TO gridWidth
+30 REM PROC printGrid()
+40 PROC puzzle1()
+50 PRINT "Done"
+60 PAUSE 0
+70 STOP
+100 DEFPROC puzzle1()
+110   LET total=0
+120   FOR j=0 TO gridWidth-1
+130     FOR i=0 TO gridWidth-1
+140       LET %x=i: LET %y=j
+150       IF %a[y*9+(x/16)]&(1 << (x MOD 16))
+160         PROC checkSquare(i,j) TO r
+170         LET total+=r
+180       ENDIF
+190     NEXT i
+200   NEXT j
+210   PRINT "Puzzle 1: ";total
+220 ENDPROC
+1000 DEFPROC checkSquare(i,j)
+1010   LET %i=i: LET %y=j
+1020   LET r=0
+1030   LET maxWidth=gridWidth-1-j
+1040   LET lastCol=i+maxWidth
+1050   IF lastCol > gridWidth-1 THEN LET lastCol=gridWidth-1
+1060   FOR k=i+1 TO lastCol
+1070     LET %x=k
+1080     IF %a[y*9+(x/16)]&(1 << (x MOD 16))
+1090       LET width=k-i: LET %w=width
+1100       IF %a[(y+w)*9+(x/16)]&(1 << (x MOD 16))
+1110         IF %a[(y+w)*9+(i/16)]&(1 << (i MOD 16))
+1120           LET r+=1
+1130         ENDIF
+1140       ENDIF
+1150     ENDIF
+1160   NEXT k
+1170 ENDPROC =r
+8000 DEFPROC printGrid()
+8010   LOCAL i,j
+8020   FOR j=0 TO gridWidth-1
+8030     FOR i=0 TO gridWidth-1
+8040       LET %x=i: LET %y=j
+8050       IF %a[y*9+(x/16)]&(1 << (x MOD 16))
+8060         PRINT "#";
+8070       ELSE
+8080         PRINT ".";
+8090       ENDIF
+8100     NEXT i
+8110     PRINT
+8120   NEXT j
+8130 ENDPROC
+9000 DEFPROC readData(f$)
+9010   LOCAL n,i,c,width
+9020   LET width=0
+9030   OPEN # 4,f$
+9040   DIM #4 TO n
+9050   LET %x=0: LET %y=0
+9060   FOR i=1 TO n
+9070     NEXT #4 TO c
+9080     IF c=46: REM .
+9090       LET %x=%x+1
+9100     ELSE IF c=35: REM #
+9110       LET %w=%y*9+(x/16)
+9120       LET %a[w]=%a[w]|(1 << (x MOD 16))
+9130       LET %x=%x+1
+9140     ELSE IF c=10
+9150       IF width=0 THEN LET width=%x
+9160       LET %x=0: LET %y=%y+1
+9170     ENDIF
+9180   NEXT i
+9190   CLOSE # 4
+9200 ENDPROC =width
